@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambio con embeddings · AlphaEarth y TESSERA en San Vicente del Caguán</title>
+<meta name="description" content="Dos modelos de embeddings satelitales abiertos, AlphaEarth y TESSERA, comparados sobre la deforestación 2020-2024 en San Vicente del Caguán (Caquetá), medidos contra la pérdida de bosque de Hansen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=EB+Garamond:ital@1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab">
+  <p class="kicker">2020 → 2024 · 13 × 13 km · 10 m por píxel</p>
+  <h1>Lo que ven dos modelos de la Tierra cuando cae el bosque</h1>
+  <p class="lede">AlphaEarth (Google DeepMind, 64 dimensiones) y TESSERA (Universidad de Cambridge, 128) resumen un año de imágenes satelitales en un vector por cada 10 metros. Aquí se comparan los dos sobre un pedazo de <span class="geo">San Vicente del Caguán</span>, en <span class="geo">Caquetá</span>, donde entre 2021 y 2024 se perdieron <b id="ha">5.428 ha</b> de bosque según Hansen. Sin entrenar nada, solo midiendo cuánto cambió el vector de cada píxel.</p>
+</header>
+
+<section class="cifras" id="cifras" aria-label="Cifras de la comparación"></section>
+
+<main class="visor">
+  <div class="controles">
+    <label>Izquierda <select id="izq"></select></label>
+    <label>Derecha <select id="der"></select></label>
+    <label class="check"><input type="checkbox" id="hansen" checked> Pérdida 2021-2024 según Hansen (en rojo)</label>
+    <p class="ayuda">Arrastra la línea para comparar. <b>Haz clic en cualquier punto</b>: el mapa se pinta según cuánto se parece cada lugar, en 2024, al que elegiste (embeddings de AlphaEarth).</p>
+    <button class="boton sec" id="limpiar" type="button" hidden>Quitar la similitud</button>
+  </div>
+  <div class="mapas" id="mapas">
+    <div id="mapa-izq" class="mapa"></div>
+    <div id="mapa-der" class="mapa"></div>
+    <div class="cortina" id="cortina" role="slider" tabindex="0" aria-label="Línea de comparación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+    <div class="leyenda" id="leyenda"></div>
+  </div>
+</main>
+
+<section class="bloque metodo">
+  <h2>Cómo se midió</h2>
+  <ol>
+    <li><b>Las capas, abiertas y sin cuenta.</b> AlphaEarth desde <a href="https://source.coop/tge-labs/aef">Source Cooperative</a> (lectura por ventanas de los COG), TESSERA con <a href="https://github.com/ucam-eo/geotessera">geotessera</a> y la pérdida de bosque de <a href="https://glad.earthengine.app/view/global-forest-change">Hansen et al., versión 1.12</a>. Todo se lleva a la misma rejilla: UTM 18N, 10 m.</li>
+    <li><b>Distancia sin entrenar.</b> 1 − coseno entre el vector de 2020 y el de 2024 de cada píxel. Cuanto más alto, más cambió.</li>
+    <li><b>Sonda con pocas etiquetas.</b> Una regresión logística sobre los dos vectores y su diferencia, entrenada con 60.000 píxeles de la mitad de los bloques de 1 km y evaluada en la otra mitad (tablero de ajedrez), para que no aprenda del vecino.</li>
+    <li><b>La referencia.</b> Cambio = pérdida de Hansen en 2021-2024; sin cambio = sin pérdida o pérdida antes de 2020. La de 2020 se deja fuera porque el embedding anual de ese año la ve a medias. Hansen también es un modelo: es la referencia, no la verdad del terreno.</li>
+  </ol>
+  <p>AUC: la probabilidad de que un píxel que sí cambió puntúe más alto que uno que no; 0,5 es el azar. Todo el análisis está en el <a href="https://github.com/geoai-latam/cambio-embeddings">notebook</a>, que corre en Colab.</p>
+</section>
+<footer class="pie">Un proyecto de <a href="https://geoailatam.terrnova.com">GeoAI LATAM</a> · código Apache-2.0 · capas derivadas CC BY 4.0 · AlphaEarth Foundations © Google, CC BY 4.0 · TESSERA, CC0 · Hansen/UMD/Google/USGS/NASA, CC BY 4.0 · imagen de fondo Esri World Imagery</footer>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
